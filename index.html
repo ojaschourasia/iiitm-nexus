@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>IIITM Nexus | Smart Campus Dashboard</title>
+<script src="https://cdn.tailwindcss.com/3.4.17"></script>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{fontFamily:{display:['Space Grotesk','sans-serif'],sans:['Inter','sans-serif']},colors:{pri:'#6366F1',emr:'#10B981'}}}}</script>
+<style>
+:root{box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-behavior:smooth;scroll-padding-top:90px}
+body{background:#0B0F19;color:#fff;overflow-x:hidden}
+.glass{background:rgba(15,20,35,.6);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.08)}
+.grad-text{background:linear-gradient(90deg,#a5b4fc,#6366F1 45%,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bg-grid{background-image:linear-gradient(rgba(99,102,241,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.07) 1px,transparent 1px);background-size:48px 48px;-webkit-mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%);mask-image:radial-gradient(ellipse at 50% 30%,#000 30%,transparent 75%)}
+.blob{position:absolute;border-radius:9999px;filter:blur(110px);opacity:.35;animation:drift 14s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(40px,-30px) scale(1.15)}}
+.cta{position:relative;background:linear-gradient(135deg,#6366F1,#7c3aed);box-shadow:0 0 0 1px rgba(255,255,255,.15) inset,0 10px 40px -8px rgba(99,102,241,.8);transition:.3s}
+.cta:hover{transform:translateY(-3px) scale(1.04)}
+.cta::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:1px solid rgba(99,102,241,.5);animation:ring 2.2s infinite}
+@keyframes ring{to{opacity:0;transform:scale(1.18)}}
+/* hamburger + drawer */
+.burger span{display:block;height:2px;width:20px;background:#fff;border-radius:2px;transition:.3s}
+.burger span+span{margin-top:5px}
+.open .burger span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.open .burger span:nth-child(2){opacity:0}
+.open .burger span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+#drawer{transform:translateX(-105%);transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.open #drawer{transform:none}
+#scrim{opacity:0;pointer-events:none;transition:.4s}
+.open #scrim{opacity:1;pointer-events:auto}
+.dl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;color:#cbd5e1;transition:.25s}
+.dl:hover{background:rgba(99,102,241,.15);color:#fff;transform:translateX(4px)}
+/* 3D campus plane */
+.stage{perspective:1400px;height:420px}
+.rig{width:100%;height:100%;display:flex;align-items:center;justify-content:center;transform-style:preserve-3d;transition:transform .15s}
+.plane{position:relative;width:420px;height:420px;transform-style:preserve-3d;transform:rotateX(60deg) rotateZ(45deg);animation:bob 6s ease-in-out infinite;background:linear-gradient(rgba(99,102,241,.25) 1px,transparent 1px),linear-gradient(90deg,rgba(99,102,241,.25) 1px,transparent 1px),rgba(20,26,50,.7);background-size:35px 35px;border:1px solid rgba(99,102,241,.5);border-radius:14px;box-shadow:0 0 80px rgba(99,102,241,.35)}
+@keyframes bob{50%{transform:rotateX(60deg) rotateZ(45deg) translateZ(14px)}}
+.b{position:absolute;transform-style:preserve-3d;transition:transform .3s}.b:hover{transform:translateZ(14px)}.b>div{position:absolute}
+.f{background:var(--c);filter:brightness(.75);top:var(--d)}.r{background:var(--c);filter:brightness(.5);left:var(--w);top:0;transform-origin:left;transform:rotateY(-90deg)}
+.t{background:linear-gradient(135deg,var(--c),rgba(255,255,255,.25));box-shadow:0 0 25px var(--c)}
+.dot{position:absolute;width:10px;height:10px;border-radius:9999px;background:#10B981;box-shadow:0 0 12px #10B981;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{transform:scale(1.8);opacity:.4}}
+/* coverflow */
+.flow{perspective:1300px;height:380px;position:relative;touch-action:pan-y;cursor:grab;user-select:none}
+.flow:active{cursor:grabbing}
+.slide{position:absolute;left:50%;top:50%;width:min(70vw,340px);height:300px;margin:-150px 0 0 calc(min(70vw,340px)/-2);border-radius:24px;overflow:hidden;border:1px solid rgba(255,255,255,.15);box-shadow:0 30px 70px -20px rgba(0,0,0,.8);will-change:transform}
+.slide .in{width:100%;height:100%;animation:float 5s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-12px)}}
+.slide svg{width:100%;height:100%;display:block;pointer-events:none}
+.cap{position:absolute;inset:auto 0 0 0;padding:14px 16px;background:linear-gradient(transparent,rgba(5,8,18,.9));font-family:'Space Grotesk';font-weight:700}
+/* spotlight cards (21st.dev style) */
+.spot{position:relative;overflow:hidden;transition:transform .3s,border-color .3s}
+.spot::before{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--x,50%) var(--y,50%),rgba(99,102,241,.22),transparent 60%);opacity:0;transition:.3s;pointer-events:none}
+.spot:hover::before{opacity:1}.spot:hover{transform:translateY(-6px) scale(1.02);border-color:rgba(99,102,241,.55)}
+.beam{position:relative}.beam::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.5px;background:conic-gradient(from var(--a,0deg),transparent 70%,#6366F1,#10B981,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;pointer-events:none}
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.marq{display:flex;gap:16px;width:max-content;animation:mq 30s linear infinite}
+@keyframes mq{to{transform:translateX(-50%)}}
+.tab{padding:10px 18px;border-radius:9999px;font-size:14px;color:#94a3b8;border:1px solid rgba(255,255,255,.1);transition:.3s;white-space:nowrap}
+.tab.on{background:linear-gradient(135deg,#6366F1,#7c3aed);color:#fff;box-shadow:0 8px 30px -8px #6366F1}
+.fw{transform:perspective(900px) rotateY(calc(var(--ry,0deg) + var(--mx,0) * 16deg)) rotateX(calc(var(--my,0) * -12deg)) translateZ(var(--z,0px));transition:transform .25s ease-out}
+.fc{position:relative;height:100%;border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.16);box-shadow:0 30px 60px -20px rgba(0,0,0,.85),0 0 40px -10px var(--g,#6366F1);animation:float 5s ease-in-out infinite;animation-delay:var(--dl,0s)}
+.fc svg{width:100%;height:100%;display:block}
+.stk{position:absolute}
+#prog{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,#6366F1,#10B981);box-shadow:0 0 12px #6366F1}
+#intro{position:fixed;inset:0;z-index:100;display:none;overflow:hidden}
+.ov .col{position:absolute;top:0;background:#0B0F19;will-change:transform}
+.ov .col::after{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,transparent,var(--c),transparent);box-shadow:0 0 22px 3px var(--c)}
+.ov .cur{position:absolute;left:0;top:0;z-index:3;transform-origin:11px 11px;will-change:transform;filter:drop-shadow(0 4px 10px rgba(0,0,0,.6))}
+.ov .cur b{position:absolute;left:16px;top:20px;font:600 10px 'Space Grotesk',sans-serif;color:#0B0F19;padding:2px 7px;border-radius:9999px;white-space:nowrap;background:var(--c);opacity:0}
+.ov .cur.lb b{opacity:1}
+.sov{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#iq,#ib{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 24px;pointer-events:none}
+#iq{z-index:5}#ib{z-index:6}
+.q{font:600 clamp(1.1rem,3.6vw,2rem) 'Space Grotesk',sans-serif;color:#e2e8f0;max-width:720px;animation:qin .6s both}
+.pct{font:700 clamp(3rem,12vw,7rem) 'Space Grotesk',sans-serif;background:linear-gradient(90deg,#a5b4fc,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent;margin-top:8px}
+@keyframes qin{from{opacity:0;transform:translateY(14px) scale(.96);filter:blur(6px)}}
+#ib h2{font:700 clamp(2.4rem,10vw,6.5rem)/1 'Space Grotesk',sans-serif;background:linear-gradient(90deg,#fff,#a5b4fc 40%,#10B981);-webkit-background-clip:text;background-clip:text;color:transparent;animation:pop .9s cubic-bezier(.2,1.6,.4,1) both;filter:drop-shadow(0 0 30px rgba(99,102,241,.8))}
+#ib p{margin-top:14px;color:#94a3b8;letter-spacing:.2em;font-size:12px;text-transform:uppercase;animation:qin .8s .5s both}
+@keyframes pop{from{transform:scale(.2) rotate(-6deg);opacity:0}}
+#ib .fl{position:absolute;inset:0;background:radial-gradient(circle,#fff,rgba(99,102,241,.6) 30%,transparent 65%);animation:fl .9s ease-out both}
+@keyframes fl{from{opacity:1;transform:scale(.3)}to{opacity:0;transform:scale(2.2)}}
+#ib .rg{position:absolute;left:50%;top:50%;width:80px;height:80px;margin:-40px;border:3px solid #6366F1;border-radius:50%;animation:rg 1.2s ease-out both}
+@keyframes rg{to{transform:scale(18);opacity:0}}
+#ib s{position:absolute;left:50%;top:50%;width:8px;height:14px;animation:cf 1.5s ease-out both}
+@keyframes cf{to{transform:translate(-50%,-50%) rotate(var(--a)) translateY(calc(var(--d) * -1)) rotate(540deg);opacity:0}}
+#skip{position:absolute;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:10;font-size:12px;color:#94a3b8;border:1px solid rgba(255,255,255,.15);border-radius:9999px;padding:8px 14px;background:rgba(15,20,35,.7)}
+#glow{position:fixed;left:-210px;top:-210px;width:420px;height:420px;border-radius:50%;pointer-events:none;z-index:4;background:radial-gradient(circle,rgba(99,102,241,.15),transparent 62%);mix-blend-mode:screen}
+section{position:relative}
+.tlw{position:relative;max-width:46rem;margin:0 auto;padding-left:34px}
+.tlw::before{content:"";position:absolute;left:11px;top:6px;bottom:6px;width:2px;background:linear-gradient(#6366F1,#10B981);box-shadow:0 0 14px #6366F1}
+.tli{position:relative;margin-bottom:22px}
+.tli::before{content:"";position:absolute;left:-30px;top:18px;width:14px;height:14px;border-radius:50%;background:#0B0F19;border:3px solid #10B981;box-shadow:0 0 14px #10B981}
+.rv{opacity:0;transform:perspective(1100px) rotateX(14deg) translateY(44px) scale(.97);transform-origin:50% 0;transition:1.1s cubic-bezier(.16,.84,.24,1)}.rv.in{opacity:1;transform:none}
+.ring{transition:stroke-dashoffset 2s ease}
+@media(max-width:640px){.stage{height:320px}.plane{transform:rotateX(60deg) rotateZ(45deg) scale(.6);animation:none}.flow{height:340px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="font-sans antialiased" id="body">
+
+<div id="prog"></div><div id="intro" class="ov"></div><div id="glow"></div>
+<div id="scrim" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm"></div>
+<aside id="drawer" class="fixed left-0 top-0 bottom-0 z-50 w-[85vw] max-w-sm glass overflow-y-auto p-6" style="background:rgba(11,15,25,.92);padding-top:calc(env(safe-area-inset-top,0px) + 24px)">
+  <p class="font-display font-bold text-lg mb-6">IIITM <span class="grad-text">Nexus</span></p>
+  <p class="text-[11px] uppercase tracking-widest text-slate-500 mb-2">Explore</p>
+  <a class="dl" href="#top">Home</a><a class="dl" href="#top" id="replay">▶ Replay build animation</a><a class="dl" href="#gallery">3D Gallery</a><a class="dl" href="#dashboard">Live Dashboard</a><a class="dl" href="#architecture">How Nexus Thinks</a><a class="dl" href="#pulse">Live Pulse</a><a class="dl" href="#journey">Journey</a>
+  <p class="text-[11px] uppercase tracking-widest text-slate-500 mt-6 mb-2">Campuses</p>
+  <a class="dl" href="#campuses" data-c="0"><i class="w-2 h-2 rounded-full bg-indigo-400"></i>Main Campus</a>
+  <a class="dl" href="#campuses" data-c="1"><i class="w-2 h-2 rounded-full bg-emerald-400"></i>City Campus</a>
+  <a class="dl" href="#campuses" data-c="2"><i class="w-2 h-2 rounded-full bg-amber-400"></i>Senapati Campus</a>
+  <p class="text-[11px] uppercase tracking-widest text-slate-500 mt-6 mb-2">Institute</p>
+  <a class="dl" href="#placements">Placements</a><a class="dl" href="#faculty">Faculty</a><a class="dl" href="#clubs">Clubs and Competition</a>
+  <p class="text-xs text-slate-500 mt-8 leading-relaxed">Public information, no sign-in needed. Source: iiitmanipur.ac.in</p>
+</aside>
+
+<header class="fixed top-0 inset-x-0 z-30" style="padding-top:env(safe-area-inset-top,0px)">
+  <nav class="glass mx-auto mt-3 max-w-6xl rounded-2xl px-4 sm:px-6 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-3"><button id="burger" aria-label="Open menu" class="burger glass rounded-xl w-11 h-11 flex flex-col items-center justify-center"><span></span><span></span><span></span></button><a href="#top" class="flex items-center gap-2 font-display font-bold text-lg">
+      <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="#6366F1" stroke-width="2"><path d="M12 2 3 7l9 5 9-5-9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5" stroke="#10B981"/></svg>
+      IIITM <span class="grad-text">Nexus</span></a></div>
+    <div class="flex items-center gap-3 text-xs">
+      <span class="flex items-center gap-2 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emr px-3 py-1.5"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emr opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-emr"></span></span>Live</span>
+      <span class="hidden sm:inline rounded-full bg-pri/10 border border-pri/30 text-indigo-300 px-3 py-1.5">AI v2.4</span>
+      
+    </div>
+  </nav>
+</header>
+
+<section id="top" class="relative pt-32 pb-12 overflow-hidden">
+  <div class="absolute inset-0 bg-grid"></div>
+  <div class="blob w-96 h-96 bg-pri -top-20 -left-20"></div>
+  <div class="blob w-80 h-80 bg-emr top-40 right-0" style="opacity:.2;animation-delay:-5s"></div>
+  <div class="relative max-w-6xl mx-auto px-5 grid lg:grid-cols-2 gap-8 items-center">
+    <div>
+      <div class="inline-flex items-center gap-2 text-xs rounded-full glass px-4 py-2 text-indigo-200 mb-6">AI-powered • Mantripukhri, Imphal • Est. 2015</div>
+      <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl leading-[1.05]">The Brain of <span class="grad-text">IIIT Manipur</span><br>Campus, Visualized.</h1>
+      <p class="mt-6 text-slate-400 text-lg max-w-xl">One live dashboard for <span id="typed" class="text-white font-medium border-r-2 border-pri pr-1"></span> Built for the IIIT Manipur ecosystem, from Vidyut to Codiq.</p>
+      <div class="mt-9 flex flex-wrap gap-4">
+        <a href="#dashboard" class="cta rounded-xl px-8 py-4 font-display font-bold inline-flex items-center gap-2">Explore Dashboard <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a href="#gallery" class="glass rounded-xl px-6 py-4 text-slate-200 hover:bg-white/10 transition">3D Gallery</a>
+      </div>
+    </div>
+    <div class="stage" id="stage"><div class="rig" id="rig"><div class="plane" id="plane"></div></div></div>
+  </div>
+</section>
+
+<section id="gallery" class="relative max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-8 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">3D Gallery</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">Drag, swipe, float through campus</h2><p class="text-slate-500 text-sm mt-2">Illustrated concept scenes. Drag the cards sideways or use the arrows.</p></div>
+  <div class="flow" id="flow"></div>
+  <div class="flex items-center justify-center gap-4 mt-4">
+    <button id="prev" class="glass rounded-full w-11 h-11" aria-label="Previous">←</button><div id="dots" class="flex gap-2"></div><button id="next" class="glass rounded-full w-11 h-11" aria-label="Next">→</button>
+  </div>
+</section>
+
+<section id="campuses" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-8 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">Campuses</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">Three places, one institute</h2></div>
+  <div class="flex gap-2 overflow-x-auto justify-start sm:justify-center pb-2" id="tabs">
+    <button class="tab on">Main Campus</button><button class="tab">City Campus</button><button class="tab">Senapati Campus</button>
+  </div>
+  <div class="glass beam rounded-3xl p-6 sm:p-10 mt-6 grid md:grid-cols-2 gap-8 items-center" id="cpanel"></div>
+</section>
+
+<section id="placements" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-10 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">Placements</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">Where graduates land</h2></div>
+  <div class="grid md:grid-cols-4 gap-5 rv">
+    <div class="spot glass rounded-2xl p-6"><p class="text-xs text-slate-400">Average package</p><p class="font-display text-4xl font-bold mt-2 text-emr">₹<span data-count="8.7" data-dec="1">0</span> LPA</p></div>
+    <div class="spot glass rounded-2xl p-6"><p class="text-xs text-slate-400">Highest package</p><p class="font-display text-4xl font-bold mt-2">₹<span data-count="40">0</span> LPA</p></div>
+    <div class="spot glass rounded-2xl p-6"><p class="text-xs text-slate-400">NIRF Engineering rank</p><p class="font-display text-4xl font-bold mt-2">#<span data-count="122">0</span></p></div>
+    <div class="spot glass rounded-2xl p-6 flex items-center gap-4">
+      <svg viewBox="0 0 80 80" class="w-20 h-20 -rotate-90"><circle cx="40" cy="40" r="32" stroke="rgba(255,255,255,.1)" stroke-width="9" fill="none"/><circle class="ring" cx="40" cy="40" r="32" stroke="#10B981" stroke-width="9" fill="none" stroke-linecap="round" stroke-dasharray="201" stroke-dashoffset="201" data-off="37"/></svg>
+      <div><p class="font-display text-2xl font-bold">81.5%</p><p class="text-xs text-slate-400">2023 placement rate</p></div>
+    </div>
+  </div>
+  <div class="zone grid sm:grid-cols-3 gap-5 mt-6" id="pstrip" style="perspective:1200px"></div>
+  <div class="grid md:grid-cols-2 gap-5 mt-5 rv">
+    <div class="glass rounded-2xl p-6"><h3 class="font-display font-bold mb-2">Programmes</h3><p class="text-sm text-slate-400 leading-relaxed">B.Tech in CSE and ECE (VLSI and Embedded Systems), plus PhD in CSE, ECE and Humanities and Basic Sciences. Admission is through JEE Main with JoSAA/CSAB counselling.</p></div>
+    <div class="glass rounded-2xl p-6"><h3 class="font-display font-bold mb-2">About these numbers</h3><p class="text-sm text-slate-400 leading-relaxed">Package and rate figures come from third-party aggregators and vary by year. Check the Training and Placement cell on iiitmanipur.ac.in for the latest official report.</p></div>
+  </div>
+</section>
+
+<section id="faculty" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-10 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">Faculty</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">The people behind the labs</h2><p class="text-slate-500 text-sm mt-2">A selection from the institute’s public faculty pages.</p></div>
+  <div class="zone grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8" id="fstrip" style="perspective:1200px"></div>
+  <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5" id="fac"></div>
+</section>
+
+<section id="dashboard" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="rv glass rounded-3xl p-5 sm:p-8" style="box-shadow:0 40px 120px -40px rgba(99,102,241,.5)">
+    <div class="flex items-center justify-between mb-6"><div class="flex gap-2"><i class="w-3 h-3 rounded-full bg-red-400/80"></i><i class="w-3 h-3 rounded-full bg-yellow-400/80"></i><i class="w-3 h-3 rounded-full bg-emr/80"></i></div><span class="text-xs text-slate-500">nexus concept / live demo data</span><span class="text-xs text-emr">● Streaming</span></div>
+    <div class="grid sm:grid-cols-3 gap-4 mb-4">
+      <div class="rounded-2xl bg-white/5 p-5"><p class="text-xs text-slate-400">Students on campus</p><p class="font-display text-3xl font-bold mt-1" data-count="1862">0</p><p class="text-xs text-emr mt-1">▲ 4.2% vs last week</p></div>
+      <div class="rounded-2xl bg-white/5 p-5"><p class="text-xs text-slate-400">Events this month</p><p class="font-display text-3xl font-bold mt-1" data-count="27">0</p><p class="text-xs text-emr mt-1">▲ 9 new</p></div>
+      <div class="rounded-2xl bg-white/5 p-5"><p class="text-xs text-slate-400">Energy saved</p><p class="font-display text-3xl font-bold mt-1" data-count="18" data-suf="%">0</p><p class="text-xs text-emr mt-1">▲ Smart scheduling</p></div>
+    </div>
+    <div class="grid md:grid-cols-3 gap-4">
+      <div class="rounded-2xl bg-white/5 p-5 md:col-span-2"><p class="text-sm text-slate-300 mb-3">Campus activity (24h)</p>
+        <svg viewBox="0 0 600 160" class="w-full h-40" fill="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366F1" stop-opacity=".45"/><stop offset="1" stop-color="#6366F1" stop-opacity="0"/></linearGradient></defs><path d="M0 120C50 110 80 60 140 70S220 120 290 90 380 25 450 48 540 80 600 35V160H0Z" fill="url(#g)"/><path d="M0 120C50 110 80 60 140 70S220 120 290 90 380 25 450 48 540 80 600 35" stroke="#6366F1" stroke-width="3" stroke-linecap="round"/><path d="M0 135C60 130 100 105 160 110S260 135 330 105 420 68 490 80 560 95 600 72" stroke="#10B981" stroke-width="2" stroke-dasharray="6 6"/></svg></div>
+      <div class="rounded-2xl bg-white/5 p-5"><p class="text-sm text-slate-300 mb-3">Resource usage</p>
+        <p class="text-xs text-slate-400">Labs</p><div class="h-2 bg-white/10 rounded-full mb-3"><div class="h-2 rounded-full bg-emr" style="width:82%"></div></div>
+        <p class="text-xs text-slate-400">Wi-Fi</p><div class="h-2 bg-white/10 rounded-full mb-3"><div class="h-2 rounded-full bg-pri" style="width:67%"></div></div>
+        <p class="text-xs text-slate-400">Power</p><div class="h-2 bg-white/10 rounded-full"><div class="h-2 rounded-full bg-amber-400" style="width:54%"></div></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="architecture" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-8 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">Architecture</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">How Nexus thinks</h2><p class="text-slate-500 text-sm mt-2">Four data streams flow into one AI engine that powers three outputs.</p></div>
+  <div class="glass beam rounded-3xl p-4 sm:p-8 overflow-x-auto rv" id="arch"></div>
+</section>
+<section id="pulse" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-8 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">Live Pulse</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">The campus, breathing in real time</h2><p class="text-slate-500 text-sm mt-2">Simulated demo data that updates every second.</p></div>
+  <div class="grid lg:grid-cols-3 gap-5">
+    <div class="glass rounded-3xl p-6 lg:col-span-2 rv"><div class="flex justify-between text-sm"><p class="text-slate-300">Campus activity index</p><span class="text-emr text-xs">● live demo</span></div>
+      <svg viewBox="0 0 600 200" class="w-full h-52 mt-3" fill="none"><defs><linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6366F1" stop-opacity=".5"/><stop offset="1" stop-color="#6366F1" stop-opacity="0"/></linearGradient></defs><g stroke="rgba(255,255,255,.06)"><path d="M0 50H600M0 100H600M0 150H600"/></g><path id="la" fill="url(#lg)"/><path id="ll" stroke="#10B981" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg></div>
+    <div class="glass rounded-3xl p-6 rv grid grid-cols-3 lg:grid-cols-1 gap-4 items-center" id="gauges"></div>
+  </div>
+  <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-5 rv" id="zones"></div>
+</section>
+<section id="journey" class="max-w-6xl mx-auto px-5 py-16">
+  <div class="text-center mb-10 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">Journey</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">From a temporary site to a hill campus</h2></div>
+  <div class="tlw">
+    <div class="tli rv glass rounded-2xl p-5"><p class="text-emr text-xs font-display">2015 • The beginning</p><p class="font-display font-bold text-lg mt-1">IIIT Senapati, Manipur is founded</p><p class="text-sm text-slate-400 mt-1">Classes start with B.Tech in CSE and ECE from a temporary campus at Mantripukhri, Imphal.</p></div>
+    <div class="tli rv glass rounded-2xl p-5" style="transition-delay:.1s"><p class="text-emr text-xs font-display">Today • City Campus</p><p class="font-display font-bold text-lg mt-1">13 acres, labs, hostels and clubs</p><p class="text-sm text-slate-400 mt-1">B.Tech in CSE and ECE with VLSI and Embedded Systems, plus PhD programmes in CSE, ECE and Humanities and Basic Sciences.</p></div>
+    <div class="tli rv glass rounded-2xl p-5" style="transition-delay:.2s"><p class="text-emr text-xs font-display">Growing • Student life</p><p class="font-display font-bold text-lg mt-1">Four clubs, one showdown</p><p class="text-sm text-slate-400 mt-1">Vidyut, Web Technology, Cybersecurity and Codiq run competitions in electronics, UI/UX, CTF and programming.</p></div>
+    <div class="tli rv glass rounded-2xl p-5" style="transition-delay:.3s"><p class="text-emr text-xs font-display">Next • Senapati</p><p class="font-display font-bold text-lg mt-1">A 150-acre permanent campus</p><p class="text-sm text-slate-400 mt-1">Being developed at Mayangkhang in Senapati district, the long-term home of the institute.</p></div>
+  </div>
+</section>
+<section id="clubs" class="py-16 overflow-hidden">
+  <div class="text-center mb-8 px-5 rv"><p class="text-pri font-display tracking-widest text-xs uppercase">Joint Club Competition</p><h2 class="font-display font-bold text-3xl sm:text-4xl mt-3">One event. Four clubs. Endless challenges.</h2><p class="text-slate-400 text-sm mt-3">Sunday, 10 AM onwards • Registration fee ₹100</p><a href="#clubs" class="cta beam inline-block rounded-xl px-7 py-3 font-display font-bold mt-5">Register now and win big</a></div>
+  <div class="marq" id="marq"></div>
+</section>
+
+<footer class="border-t border-white/10 mt-6">
+  <div class="max-w-6xl mx-auto px-5 py-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
+    <div class="font-display font-bold text-white">IIITM Nexus</div>
+    <p class="text-center">© <span id="yr">2026</span> Indian Institute of Information Technology Senapati, Manipur. All rights reserved.</p>
+    <p>Concept by student clubs</p>
+  </div>
+</footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* drawer */
+const body=$('#body'),tgl=o=>body.classList.toggle('open',o);
+$('#burger').onclick=()=>tgl();$('#scrim').onclick=()=>tgl(false);
+addEventListener('keydown',e=>e.key==='Escape'&&tgl(false));
+/* 3D plane */
+const B=[[40,40,90,90,110,'#6366F1'],[170,50,70,70,70,'#10B981'],[290,40,80,100,140,'#8b5cf6'],[50,190,100,70,60,'#f59e0b'],[200,170,80,80,100,'#22d3ee'],[320,200,60,60,50,'#6366F1'],[80,310,70,70,80,'#10B981'],[190,320,120,60,45,'#8b5cf6'],[340,300,50,70,90,'#f59e0b']];
+const plane=$('#plane');
+B.forEach(([x,y,w,d,h,c],i)=>{const e=document.createElement('div');e.className='b';e.style.cssText=`left:${x}px;top:${y}px;width:${w}px;height:${d}px;--c:${c};--w:${w}px;--d:${d}px`;
+e.innerHTML=`<div class="t" style="width:${w}px;height:${d}px;transform:translateZ(${h}px)"></div><div class="f" style="width:${w}px;height:${h}px;transform-origin:top;transform:rotateX(90deg)"></div><div class="r" style="width:${h}px;height:${d}px"></div>`;
+if(i%3==0){const p=document.createElement('span');p.className='dot';p.style.cssText=`left:${w/2-5}px;top:${d/2-5}px;transform:translateZ(${h+8}px)`;e.appendChild(p)}plane.appendChild(e)});
+const stage=$('#stage'),rig=$('#rig');
+stage.onmousemove=e=>{const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;rig.style.transform=`rotateX(${-y*14}deg) rotateY(${x*20}deg)`};
+stage.onmouseleave=()=>rig.style.transform='';
+/* typed */
+const L=['student activity,','club events,','campus resource analytics,'];let li=0,ci=0,del=false;const ty=$('#typed');
+(function T(){const s=L[li];ty.textContent=s.slice(0,ci);if(!del&&ci++==s.length){del=true;return setTimeout(T,1400)}if(del&&--ci<0){del=false;ci=0;li=(li+1)%L.length}setTimeout(T,del?30:70)})();
+/* coverflow with SVG scene art */
+const SC=[['Academic Block','#312e81','#6366F1'],['Hostels','#064e3b','#10B981'],['Computer Centre','#4c1d95','#8b5cf6'],['Sports Ground','#78350f','#f59e0b'],['Auditorium','#164e63','#22d3ee'],['Library and Labs','#1e1b4b','#818cf8'],['Senapati Campus, concept','#052e2b','#34d399']];
+const PAL={main:['#312e81','#6366F1'],city:['#064e3b','#10B981'],sen:['#78350f','#f59e0b'],lab:['#4c1d95','#8b5cf6'],sport:['#164e63','#22d3ee'],lib:['#1e1b4b','#818cf8']};
+const TY=['main','main','lab','sport','lib','city','sen'];
+function bld(x,y,w,h,c,k){let o=`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#0f172a" stroke="${c}" stroke-opacity=".7"/><rect x="${x}" y="${y}" width="${w}" height="5" fill="${c}" opacity=".6"/>`;for(let r=0;r<(h-14)/15;r++)for(let q=0;q<(w-8)/13;q++)o+=`<rect x="${x+6+q*13}" y="${y+12+r*15}" width="7" height="8" rx="1" fill="${(r*3+q+k)%4?c:'#fde68a'}" opacity="${(r*3+q+k)%4?.35:.95}"/>`;return o}
+function tree(x,y,k=1){return `<rect x="${x-2*k}" y="${y}" width="${4*k}" height="${12*k}" fill="#3f2d1d"/><circle cx="${x}" cy="${y-2*k}" r="${11*k}" fill="#10B981" opacity=".8"/><circle cx="${x+6*k}" cy="${y+2*k}" r="${8*k}" fill="#059669" opacity=".85"/>`}
+function scene(t,u){const[a,c]=PAL[t];let o=`<svg viewBox="0 0 340 300" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="s${u}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset=".7" stop-color="#0B0F19"/></linearGradient><radialGradient id="m${u}"><stop offset="0" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient></defs><rect width="340" height="300" fill="url(#s${u})"/>`;
+for(let k=0;k<22;k++)o+=`<circle cx="${(k*67+u.length*13)%340}" cy="${(k*41)%130}" r="${k%3?.8:1.4}" fill="#fff" opacity=".6"/>`;
+o+=`<circle cx="270" cy="58" r="60" fill="url(#m${u})" opacity=".5"/><circle cx="270" cy="58" r="24" fill="${c}"/>`;
+o+=`<path d="M0 200Q60 150 130 185T250 165T340 190V300H0Z" fill="${c}" opacity=".16"/>`;
+if(t==='main'){o+=bld(24,125,86,130,c,1)+bld(122,92,72,163,c,2)+bld(206,138,98,117,c,3)+tree(14,244)+tree(116,246,.8)+tree(312,242)+`<path d="M150 300L168 255H182L205 300Z" fill="#1e293b"/>`}
+else if(t==='city'){[[10,130,50,125],[64,100,44,155],[112,145,60,110],[178,90,48,165],[232,128,56,127],[292,150,40,105]].forEach((b,k)=>o+=bld(...b,c,k));o+=`<path d="M0 262L340 250V300H0Z" fill="#111827"/><path d="M10 282H330" stroke="#fde68a" stroke-width="3" stroke-dasharray="18 14" opacity=".8"/>`;[40,150,260].forEach(x=>o+=`<rect x="${x}" y="228" width="3" height="34" fill="#475569"/><circle cx="${x+1}" cy="226" r="9" fill="#fde68a" opacity=".5"/><circle cx="${x+1}" cy="226" r="3.5" fill="#fde68a"/>`)}
+else if(t==='sen'){o+=`<path d="M0 215Q70 130 150 190T290 150T340 175V300H0Z" fill="#064e3b" opacity=".9"/><path d="M0 250Q90 200 180 240T340 220V300H0Z" fill="#022c22"/><rect x="60" y="188" width="90" height="62" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="6 5"/><rect x="62" y="215" width="86" height="35" fill="${c}" opacity=".35"/><path d="M215 250V120M215 120H290M215 120L190 150M290 120V158M215 135H290" stroke="${c}" stroke-width="3" fill="none"/><rect x="284" y="158" width="12" height="10" fill="${c}"/>`+tree(30,236,1.1)+tree(300,234,.9)}
+else if(t==='lab'){o+=`<rect x="40" y="110" width="150" height="100" rx="8" fill="#0f172a" stroke="${c}" stroke-width="2"/><rect x="50" y="120" width="130" height="78" rx="4" fill="${c}" opacity=".2"/><path d="M58 180L84 150L108 166L134 134L170 142" stroke="#10B981" stroke-width="3" fill="none"/><rect x="100" y="210" width="30" height="14" fill="#1e293b"/><rect x="80" y="224" width="70" height="6" rx="3" fill="#334155"/><rect x="215" y="140" width="80" height="80" rx="8" fill="#0f172a" stroke="${c}" stroke-width="2"/><rect x="233" y="158" width="44" height="44" rx="4" fill="${c}" opacity=".5"/>`;for(let k=0;k<5;k++)o+=`<path d="M${227+k*0} ${150+k*0}" /><rect x="${237+k*8}" y="132" width="3" height="8" fill="${c}"/><rect x="${237+k*8}" y="220" width="3" height="8" fill="${c}"/>`;o+=`<path d="M0 262H340" stroke="${c}" stroke-opacity=".4"/>`}
+else if(t==='sport'){o+=`<ellipse cx="170" cy="245" rx="190" ry="55" fill="#065f46"/><ellipse cx="170" cy="245" rx="150" ry="40" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M170 205V285" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><circle cx="170" cy="245" r="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/><path d="M30 225V190H46V225M294 225V190H310V225M30 190H46" stroke="#e2e8f0" stroke-width="3" fill="none"/>`;[40,300].forEach(x=>o+=`<rect x="${x-2}" y="95" width="4" height="100" fill="#475569"/><rect x="${x-18}" y="84" width="36" height="14" rx="3" fill="#fde68a"/><path d="M${x-14} 98L${x-40} 200H${x+40}L${x+14} 98Z" fill="#fde68a" opacity=".12"/>`)}
+else{o+=bld(36,120,268,135,c,2).replace(/<rect x="[^"]+" y="1(?:2|3|4|5|6)\d" width="7"/g,m=>m);for(let k=0;k<6;k++)o+=`<path d="M${58+k*42} 255V210Q${72+k*42} 190 ${86+k*42} 210V255" fill="#0B0F19" stroke="${c}" stroke-width="2"/>`;o+=tree(20,244)+tree(322,244)}
+return o+`<rect y="262" width="340" height="38" fill="#0B0F19" opacity=".45"/></svg>`}
+function art(i){const n=SC[i][0];return scene(TY[i],'g'+i)+`<div class="cap">${n}<div class="text-[11px] font-normal text-slate-400">Illustrated scene</div></div>`}
+function fcard(t,u,cap,ry,dl){return `<div class="fw h-full" style="--ry:${ry}deg"><div class="fc" style="--dl:${dl}s;--g:${PAL[t][1]}">${scene(t,u)}<div class="cap">${cap}</div></div></div>`}
+function strip(id,items){$(id).innerHTML=items.map(([t,c],k)=>`<div class="h-48 sm:h-56">${fcard(t,id.slice(1)+k,c,(k-1)*10,-k*.8)}</div>`).join('')}
+strip('#pstrip',[['lab','Labs'],['main','Academic block'],['lib','Library']]);
+strip('#fstrip',[['lib','Learning'],['lab','Research'],['main','Mentoring'],['sport','Campus life']]);
+const flow=$('#flow'),N=SC.length;let pos=0,drag=null,auto;
+SC.forEach((_,i)=>{const d=document.createElement('div');d.className='slide';d.innerHTML=`<div class="in" style="animation-delay:${-i*.7}s">${art(i)}</div>`;flow.appendChild(d)});
+const dots=$('#dots');SC.forEach((_,i)=>{const b=document.createElement('button');b.className='w-2 h-2 rounded-full bg-white/25';b.onclick=()=>go(i);dots.appendChild(b)});
+function render(){const sl=$$('.slide');sl.forEach((s,i)=>{let o=i-pos;o=((o+N/2)%N+N)%N-N/2;const a=Math.abs(o);s.style.transform=`translateX(${o*58}%) translateZ(${-a*150}px) rotateY(${-o*38}deg) scale(${1-Math.min(a,3)*.06})`;s.style.opacity=Math.max(0,1-a*.28);s.style.zIndex=100-Math.round(a*10);s.style.pointerEvents='none'});
+[...dots.children].forEach((d,i)=>{d.style.background=i===((Math.round(pos)%N)+N)%N?'#6366F1':'rgba(255,255,255,.25)'})}
+let raf;function go(t){cancelAnimationFrame(raf);const from=pos,st=performance.now();(function f(n){const p=Math.min((n-st)/600,1);pos=from+(t-from)*(1-Math.pow(1-p,3));render();if(p<1)raf=requestAnimationFrame(f)})(st)}
+flow.onpointerdown=e=>{drag={x:e.clientX,p:pos};flow.setPointerCapture(e.pointerId);clearInterval(auto);cancelAnimationFrame(raf)};
+flow.onpointermove=e=>{if(!drag)return;pos=drag.p-(e.clientX-drag.x)/180;render()};
+flow.onpointerup=()=>{if(!drag)return;drag=null;go(Math.round(pos));start()};
+$('#prev').onclick=()=>go(Math.round(pos)-1);$('#next').onclick=()=>go(Math.round(pos)+1);
+function start(){clearInterval(auto);auto=setInterval(()=>go(Math.round(pos)+1),4200)}render();start();
+const ST=[['main','lab','sport'],['city','lib','main'],['sen','sport','city']];
+const CAP=[['Academic block','Labs','Playground'],['Imphal-Kohima Road','Library','Near the Secretariat'],['Mayangkhang site','Open grounds','Road access']];
+function stk(i){const P=[['left:0;top:50px;width:62%;height:200px',-16,0],['right:0;top:0;width:58%;height:190px',16,40],['left:16%;bottom:0;width:60%;height:170px',6,80]];return ST[i].map((t,k)=>`<div class="stk" style="${P[k][0]};--z:${P[k][2]}px">${fcard(t,'c'+i+k,CAP[i][k],P[k][1],-k*1.2)}</div>`).join('')}
+/* campuses */
+const C=[
+{n:'Main Campus',tag:'Operational now',c:'#6366F1',p:'Mantripukhri, Imphal',a:'13 acres',d:'The working home of the institute: academic building, ECE labs, computer centre, library and study room, admin building, auditorium, faculty quarters, guest house, and hostels for boys and girls.',f:['Football field, volleyball court, open gym','Six boys’ hostels and one girls’ hostel','Speech recording room and research labs']},
+{n:'City Campus',tag:'Imphal, NH 2',c:'#10B981',p:'Imphal-Kohima Road, NH 2',a:'Urban location',d:'The institute officially calls its Mantripukhri site the City Campus. It sits adjacent to the New Secretariat and opposite the Manipur IT Park and Software Technology Park of India.',f:['About 10 to 12 km from Imphal’s Tulihal Airport','Buses from Dimapur and Guwahati reach Imphal','Secure site close to the city’s IT hub']},
+{n:'Senapati Campus',tag:'Under development',c:'#f59e0b',p:'Mayangkhang, Senapati district',a:'150 acres',d:'The planned permanent campus at Ningthoupham village, Mayangkhang, in Senapati district. It is the long-term home the institute’s name points to, and is still being built.',f:['Permanent campus, steadily under development','Designed to bring all facilities together','Timeline may change, check official notices']}];
+function setC(i){$$('.tab').forEach((t,k)=>t.classList.toggle('on',k===i));const x=C[i];
+$('#cpanel').innerHTML=`<div><span class="text-xs rounded-full px-3 py-1" style="background:${x.c}22;color:${x.c}">${x.tag}</span><h3 class="font-display font-bold text-3xl mt-4">${x.n}</h3><p class="text-slate-400 mt-3 leading-relaxed">${x.d}</p><div class="grid grid-cols-2 gap-3 mt-5 text-sm"><div class="rounded-xl bg-white/5 p-3"><p class="text-xs text-slate-500">Location</p>${x.p}</div><div class="rounded-xl bg-white/5 p-3"><p class="text-xs text-slate-500">Size</p>${x.a}</div></div><ul class="mt-5 space-y-2 text-sm text-slate-300">${x.f.map(t=>`<li class="flex gap-2"><span style="color:${x.c}">◆</span>${t}</li>`).join('')}</ul></div>
+<div class="zone relative h-[340px]" style="perspective:1200px">${stk(i)}</div>`}
+$$('.tab').forEach((t,i)=>t.onclick=()=>setC(i));$$('#drawer [data-c]').forEach(a=>a.addEventListener('click',()=>setC(+a.dataset.c)));setC(0);
+/* faculty */
+const F=[['Dr. Krishnan Baskar','Director','Institute leadership'],['Dr. D. Neelamegam','Dean, National and International Relations','Institute leadership'],['Dr. N. Kishorjit Singh','HoD CSE, Dean of Student Affairs','PhD, Jadavpur University'],['Dr. Nagesh Ch','HoD ECE, Warden of Boys’ Hostel','VLSI, MEMS and SAW devices'],['Dr. Sanjib Choudhury','HoD HBS, Mathematics','Sampling techniques, statistical modelling'],['Dr. Ramesh Ch. Mishra','Dean R&D, ECE','Research and development'],['Dr. Pradipkanti Devi','Assistant Professor, Physics','Soft condensed matter physics'],['Dr. Kamalesh Kumar','Assistant Professor, HBS','Numerical analysis, computational mathematics'],['Dr. Prabhat Singh','Assistant Professor, ECE','PhD, NIT Hamirpur']];
+$('#fac').innerHTML=F.map(([n,r,i],k)=>`<div class="spot glass rounded-2xl p-5 rv" style="transition-delay:${(k%3)*.08}s"><div class="flex items-center gap-3"><div class="w-12 h-12 rounded-full flex items-center justify-center font-display font-bold" style="background:linear-gradient(135deg,#6366F1,#10B981)">${n.split(' ').slice(-1)[0][0]}</div><div><p class="font-display font-bold leading-tight">${n}</p><p class="text-xs text-emr">${r}</p></div></div><p class="text-sm text-slate-400 mt-3">${i}</p></div>`).join('');
+/* clubs marquee */
+const K=[['Vidyut','Competitive Electronics','#f59e0b'],['Web Technology','UI/UX Design','#a78bfa'],['Cybersecurity','Capture the Flag','#22d3ee'],['Codiq','Competitive Programming','#4ade80']];
+const card=([n,e,c])=>`<div class="spot glass rounded-2xl p-6 w-72 shrink-0" style="border-color:${c}55"><p class="font-display font-bold text-xl" style="color:${c}">${n} Club</p><p class="text-slate-300 mt-1">${e}</p><p class="text-xs text-slate-500 mt-4">Sunday • 10 AM onwards • ₹100</p></div>`;
+$('#marq').innerHTML=[...K,...K,...K,...K].map(card).join('');
+/* spotlight follow */
+document.addEventListener('pointermove',e=>{const s=e.target.closest&&e.target.closest('.spot');if(s){const r=s.getBoundingClientRect();s.style.setProperty('--x',e.clientX-r.left+'px');s.style.setProperty('--y',e.clientY-r.top+'px')}});
+document.addEventListener('pointermove',e=>{const z=e.target.closest&&e.target.closest('.zone');if(z){const r=z.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;z.style.setProperty('--mx',x);z.style.setProperty('--my',y)}});
+document.addEventListener('pointerout',e=>{const z=e.target.closest&&e.target.closest('.zone');if(z&&!z.contains(e.relatedTarget)){z.style.setProperty('--mx',0);z.style.setProperty('--my',0)}});
+/* counters + reveal */
+function count(el){const to=+el.dataset.count,dec=+el.dataset.dec||0,suf=el.dataset.suf||'',st=performance.now();(function f(n){const p=Math.min((n-st)/1600,1),v=to*(1-Math.pow(1-p,3));el.textContent=(dec?v.toFixed(dec):Math.floor(v).toLocaleString())+suf;if(p<1)requestAnimationFrame(f)})(st)}
+function reveal(sec){sec.querySelectorAll('.rv').forEach(e=>e.classList.add('in'));sec.querySelectorAll('[data-count]').forEach(count);sec.querySelectorAll('[data-off]').forEach(r=>r.style.strokeDashoffset=r.dataset.off)}
+function resetSec(sec){sec.querySelectorAll('.rv').forEach(e=>e.classList.remove('in'));sec.querySelectorAll('[data-off]').forEach(r=>r.style.strokeDashoffset='201');sec.querySelectorAll('[data-count]').forEach(c=>c.textContent='0')}
+const so=new IntersectionObserver(es=>es.forEach(e=>{const t=e.target;if(t.id==='top')return;if(e.intersectionRatio>=.12&&!t._in){t._in=true;reveal(t)}else if(e.intersectionRatio===0&&t._in){t._in=false;resetSec(t)}}),{threshold:[0,.12]});
+$$('section').forEach(x=>so.observe(x));
+$$('#drawer a').forEach(a=>a.addEventListener('click',()=>tgl(false)));
+$('#yr').textContent=new Date().getFullYear();
+/* cinematic intro */
+const QT=['Great sites aren’t written, they’re conducted.','Pixels, patience and a little chaos.','Four clubs. One build.','Code. Design. Win.'];
+const CL=['#6366F1','#10B981','#f59e0b','#22d3ee','#a78bfa','#f472b6','#4ade80'],NM=['Vidyut','Codiq','Web Tech','CTF','UI/UX','Synapse','Nexus','AI','Labs','Clubs','Events','Campus','3D','Code','Win','Build'];
+const ez=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2,eo=t=>1-Math.pow(1-t,3),cl=(v,a=0,b=1)=>Math.min(Math.max(v,a),b);
+const put=(cu,x,y,d)=>cu.style.transform=`translate(${x-11}px,${y-11}px) rotate(${d}deg)`;
+function mk(host,W,H,n){const R=[],cw=W/n;for(let i=0;i<n;i++){const c=CL[i%7],col=document.createElement('div');col.className='col';col.style.cssText=`left:${i*cw}px;width:${cw+1}px;height:${H+6}px;--c:${c}`;host.appendChild(col);R.push([col,null])}
+R.forEach((r,i)=>{const c=CL[i%7],cu=document.createElement('div');cu.className='cur';cu.style.setProperty('--c',c);cu.innerHTML=`<svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 2l16 9-7 2-3 7z" fill="${c}" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg><b>${NM[i%16]}</b>`;host.appendChild(cu);r[1]=cu});return R}
+function sp(i,cw,l,H){return[cw*i+cw/2+Math.sin(l*Math.PI*5+i*1.3)*cw*.55*(1-l*.3),ez(l)*(H+40),Math.cos(l*Math.PI*5+i)*14]}
+function intro(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+const ov=$('#intro'),W=innerWidth,H=innerHeight,n=W<640?9:16,cw=W/n;
+ov.innerHTML='<div id="iq"></div><div id="ib"></div><button id="skip">Skip ›</button>';ov.style.display='block';body.style.overflow='hidden';scrollTo(0,0);
+const R=mk(ov,W,H,n),iq=$('#iq'),ib=$('#ib');let skip=false,lq=-1,bd=0,sw=0,pc=null;
+$('#skip').onclick=()=>skip=true;const esc=e=>{if(e.key==='Escape')skip=true};addEventListener('keydown',esc);
+const CX=W/2,CY=H/2,RR=Math.min(W,H)*.34,T1=3000,T2=3000,T3=1500,S0=T1+T2+T3,st=performance.now();
+function end(){removeEventListener('keydown',esc);ov.style.display='none';ov.innerHTML='';body.style.overflow=''}
+(function f(now){if(skip)return end();const t=now-st;
+if(t<T1+T2){const A=t<T1,p=A?0:(t-T1)/T2,k=A?1:1-Math.pow(p,2.2);
+R.forEach(([col,cu],i)=>{const w=.0022*(1+(i%3)*.25),th=i*2*Math.PI/n+(A?t*w:T1*w+(t-T1)*w*(1+5*p)),r=RR*(.6+.4*Math.sin(t*.0031+i*1.7))*k;
+let x=CX+r*Math.cos(th)+RR*.28*k*Math.cos(3*th+i),y=CY+r*Math.sin(th)*.8+RR*.28*k*Math.sin(2*th+i);
+if(A){const e=eo(cl(t/800)),x0=cw*i+cw/2;x=x0+(x-x0)*e;y=-20+(y+20)*e}
+put(cu,x,y,th*360/Math.PI+t*.35)});
+if(A){const q=Math.floor(t/750)%QT.length;if(q!==lq){lq=q;iq.innerHTML=`<p class="q">${QT[q]}</p>`}}
+else{if(lq!==9){lq=9;iq.innerHTML='<p class="q">Assembling IIITM Nexus</p><p class="pct" id="pct">0%</p>';pc=$('#pct')}pc.textContent=Math.floor(p*100)+'%'}}
+else if(t<S0){if(!bd){bd=1;iq.innerHTML='';R.forEach(([c,cu])=>cu.style.opacity=0);ib.innerHTML='<i class="fl"></i><i class="rg"></i><h2>THE BUILD<br>IS HERE!!!</h2><p>IIITM Nexus • Smart Campus Concept</p>'+Array.from({length:34},(_,k)=>`<s style="--a:${k*360/34}deg;--d:${120+Math.random()*240}px;background:${CL[k%7]}"></s>`).join('')}}
+else{if(!sw){sw=1;ib.innerHTML='';R.forEach(([c,cu])=>{cu.style.opacity=1;cu.classList.add('lb')})}
+const s2=t-S0;let done=true;R.forEach(([col,cu],i)=>{const dl=Math.abs(i-(n-1)/2)*85+(i%2)*120,l=cl((s2-dl)/2000),[x,y,d]=sp(i,cw,l,H);col.style.transform=`translateY(${y}px)`;put(cu,x,y,d);if(l<1)done=false});if(done)return end()}
+requestAnimationFrame(f)})(st)}
+function sweep(sec,after){if(sec._b)return;sec._b=1;const w=sec.offsetWidth,h=sec.offsetHeight,n=w<640?5:10,cw=w/n,ov=document.createElement('div');ov.className='ov sov';sec.appendChild(ov);
+const R=mk(ov,w,h,n),st=performance.now();let fired=0;
+(function f(now){let done=true,mx=0;R.forEach(([col,cu],i)=>{const dl=Math.abs(i-(n-1)/2)*55+(i%2)*80,l=cl((now-st-dl)/950),[x,y,d]=sp(i,cw,l,h);col.style.transform=`translateY(${y}px)`;put(cu,x,y,d);cu.classList.add('lb');mx=Math.max(mx,l);if(l<1)done=false});
+if(!fired&&mx>.5){fired=1;after&&after()}if(!done)requestAnimationFrame(f);else{ov.remove();sec._b=0}})(st)}
+$('#replay').onclick=()=>{tgl(false);setTimeout(intro,450)};
+/* architecture diagram */
+const SRC=['Event registrations','Attendance and entry','Lab, Wi-Fi and power','Academic records'],OUT=['Live dashboard','Smart alerts','Predictions'];
+let ar='<svg viewBox="0 0 900 380" class="min-w-[760px] w-full" fill="none" font-family="Space Grotesk"><defs><linearGradient id="ag" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#6366F1"/><stop offset="1" stop-color="#10B981"/></linearGradient></defs>';
+const flowP=(d,i)=>`<path d="${d}" stroke="#6366F1" stroke-opacity=".3" stroke-width="2"/><path d="${d}" stroke="url(#ag)" stroke-width="2.5" stroke-dasharray="6 10"><animate attributeName="stroke-dashoffset" from="32" to="0" dur="1.2s" repeatCount="indefinite"/></path><circle r="4.5" fill="#fff"><animateMotion dur="2.6s" begin="${i*.5}s" repeatCount="indefinite" path="${d}"/></circle>`;
+SRC.forEach((t,i)=>{const cy=58+i*85;ar+=flowP(`M205 ${cy}C330 ${cy} 330 190 380 190`,i)+`<rect x="15" y="${cy-28}" width="190" height="56" rx="14" fill="#0f172a" stroke="#6366F1" stroke-opacity=".5"/><text x="110" y="${cy+5}" text-anchor="middle" fill="#e2e8f0" font-size="14">${t}</text>`});
+ar+='<circle cx="450" cy="190" r="70" fill="#0f172a" stroke="url(#ag)" stroke-width="3"/><circle cx="450" cy="190" r="88" stroke="#6366F1" stroke-opacity=".6" stroke-dasharray="4 10"><animateTransform attributeName="transform" type="rotate" from="0 450 190" to="360 450 190" dur="14s" repeatCount="indefinite"/></circle><text x="450" y="186" text-anchor="middle" fill="#fff" font-size="18" font-weight="700">AI Engine</text><text x="450" y="208" text-anchor="middle" fill="#10B981" font-size="12">Nexus core</text>';
+OUT.forEach((t,i)=>{const cy=90+i*100;ar+=flowP(`M520 190C620 190 610 ${cy} 690 ${cy}`,i+4)+`<rect x="690" y="${cy-28}" width="195" height="56" rx="14" fill="#0f172a" stroke="#10B981" stroke-opacity=".6"/><text x="787" y="${cy+5}" text-anchor="middle" fill="#e2e8f0" font-size="14">${t}</text>`});
+$('#arch').innerHTML=ar+'</svg>';
+/* live pulse */
+const LV=Array.from({length:40},(_,i)=>50+Math.sin(i/4)*18+Math.random()*8),ZN=['Academic block','Labs','Library','Hostels','Playground','Auditorium','Canteen','Admin'],GA=[['Wi-Fi load','#6366F1'],['Power draw','#f59e0b'],['Lab usage','#10B981']];
+$('#gauges').innerHTML=GA.map(([n,c])=>`<div class="text-center"><svg viewBox="0 0 80 80" class="w-20 h-20 mx-auto -rotate-90"><circle cx="40" cy="40" r="30" stroke="rgba(255,255,255,.1)" stroke-width="8" fill="none"/><circle class="gg" cx="40" cy="40" r="30" stroke="${c}" stroke-width="8" fill="none" stroke-linecap="round" stroke-dasharray="188.5" style="transition:stroke-dashoffset 1s"/></svg><p class="text-xs text-slate-400 mt-1">${n} <b class="gv text-white"></b></p></div>`).join('');
+$('#zones').innerHTML=ZN.map(n=>`<div class="spot glass rounded-2xl p-4"><p class="text-sm text-slate-300">${n}</p><p class="zv font-display text-2xl font-bold mt-1"></p><div class="h-1.5 rounded-full bg-white/10 mt-2"><div class="zb h-1.5 rounded-full" style="transition:.9s"></div></div></div>`).join('');
+function tick(){LV.push(cl(LV[LV.length-1]+(Math.random()-.5)*16,15,95));LV.shift();const d=LV.map((v,i)=>(i?'L':'M')+(i*600/39).toFixed(1)+' '+(200-v*1.9).toFixed(1)).join('');$('#ll').setAttribute('d',d);$('#la').setAttribute('d',d+'L600 200L0 200Z');
+$$('.gg').forEach((g,i)=>{const v=cl(LV[LV.length-1]+i*9-10,10,98);g.style.strokeDashoffset=188.5*(1-v/100);g.closest('div').querySelector('.gv').textContent=Math.round(v)+'%'});
+$$('#zones .spot').forEach((z,i)=>{const v=Math.round(cl(LV[LV.length-1]+Math.sin(i*2+Date.now()/3000)*30,8,99));z.querySelector('.zv').textContent=v+'%';const b=z.querySelector('.zb');b.style.width=v+'%';b.style.background=`hsl(${160-v*1.3},80%,55%)`})}
+tick();setInterval(tick,1100);
+if(matchMedia('(hover:hover)').matches){const g=$('#glow');addEventListener('pointermove',e=>g.style.transform=`translate(${e.clientX}px,${e.clientY}px)`)}
+/* scroll progress + parallax */
+let tk=0;addEventListener('scroll',()=>{if(tk)return;tk=requestAnimationFrame(()=>{tk=0;const y=scrollY,m=document.documentElement.scrollHeight-innerHeight;$('#prog').style.width=(y/m*100)+'%';stage.style.transform=`translateY(${y*.12}px)`;$$('.blob').forEach((b,k)=>b.style.translate=`0 ${y*(.1+k*.06)}px`)})},{passive:true});
+intro();
+
+</script>
+</body>
+</html>
